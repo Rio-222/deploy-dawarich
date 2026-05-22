@@ -114,6 +114,7 @@ postgres_password="$(get_env_value POSTGRES_PASSWORD)"
 database_password="$(get_env_value DATABASE_PASSWORD)"
 secret_key_base="$(get_env_value SECRET_KEY_BASE)"
 dawarich_app_port="$(get_env_value DAWARICH_APP_PORT)"
+redis_url="$(get_env_value REDIS_URL)"
 
 case "$postgres_password" in
   ""|"password"|"CHANGE_ME")
@@ -158,6 +159,15 @@ case "$dawarich_app_port" in
     ;;
   *)
     ng "DAWARICH_APP_PORT is not bound to localhost: $dawarich_app_port"
+    ;;
+esac
+
+case "$redis_url" in
+  redis://*)
+    ok "REDIS_URL is set"
+    ;;
+  *)
+    ng "REDIS_URL is not valid: $redis_url"
     ;;
 esac
 

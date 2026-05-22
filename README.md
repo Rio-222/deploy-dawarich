@@ -59,47 +59,47 @@ Run as the `dawarich` user.
 
 Check prerequisites:
 
-~~sh
+```sh
 ./scripts/check-prereq.sh
-~~
+```
 
 Start service:
 
-~~sh
+```sh
 systemctl --user start dawarich.service
-~~
+```
 
 Stop service:
 
-~~sh
+```sh
 systemctl --user stop dawarich.service
-~~
+```
 
 Check service status:
 
-~~sh
+```sh
 systemctl --user status --no-pager dawarich.service
-~~
+```
 
 Check runtime state:
 
-~~sh
+```sh
 ./scripts/check-runtime.sh
-~~
+```
 
 Check health API manually:
 
-~~sh
+```sh
 curl -s http://127.0.0.1:3000/api/v1/health; echo
-~~
+```
 
 ## Access
 
 The application currently listens on the host loopback address only:
 
-~~text
+```text
 127.0.0.1:3000
-~~
+```
 
 For temporary access, use SSH port forwarding.
 

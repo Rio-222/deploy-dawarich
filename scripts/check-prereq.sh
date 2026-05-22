@@ -1,0 +1,91 @@
+#!/bin/sh
+set -eu
+
+fail=0
+
+ok() {
+  printf '[OK] %s\n' "$*"
+}
+
+ng() {
+  printf '[NG] %s\n' "$*"
+  fail=1
+}
+
+need_cmd() {
+  if command -v "$1" >/dev/null 2>&1; then
+    ok "$1 found: $(command -v "$1")"
+  else
+    ng "$1 not found"
+  fi
+}
+
+USER_NAME="$(id -un)"
+USER_ID="$(id -u)"
+
+if [ "$USER_NAME" = "dawarich" ]; then
+  ok "running as dawarich"
+else
+  ng "not running as dawarich: current user is $USER_NAME"
+fi
+
+if [ -r /etc/os-release ]; then
+  . /etc/os-release
+  if [ "${ID:-}" = "debian" ] && [ "${VERSION_CODENAME:-}" = "trixie" ]; then
+    ok "OS is Debian trixie"
+  else
+    ng "OS is not Debian trixie: ID=${ID:-unknown}, VERSION_CODENAME=${VERSION_CODENAME:-unknown}"
+  fi
+else
+  ng "/etc/os-release is not readable"
+fi
+
+need_cmd git
+need_cmd podman
+need_cmd podman-compose
+need_cmd systemctl
+need_cmd loginctl
+
+if grep -q "^dawarich:" /etc/subuid 2>/dev/null; then
+  ok "/etc/subuid has dawarich entry"
+else
+  ng "/etc/subuid has no dawarich entry"
+fi
+
+if grep -q "^dawarich:" /etc/subgid 2>/dev/null; then
+  ok "/etc/subgid has dawarich entry"
+else
+  ng "/etc/subgid has no dawarich entry"
+fi
+
+if [ "${XDG_RUNTIME_DIR:-}" = "/run/user/$USER_ID" ]; then
+  ok "XDG_RUNTIME_DIR is $XDG_RUNTIME_DIR"
+else
+  ng "XDG_RUNTIME_DIR is not /run/user/$USER_ID: ${XDG_RUNTIME_DIR:-unset}"
+fi
+
+if systemctl --user status >/dev/null 2>&1; then
+  ok "systemctl --user is usable"
+else
+  ng "systemctl --user is not usable"
+fi
+
+if loginctl show-user "$USER_NAME" -p Linger 2>/dev/null | grep -q '^Linger=yes$'; then
+  ok "linger is enabled"
+else
+  ng "linger is not enabled"
+fi
+
+if podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null | grep -q '^true$'; then
+  ok "podman is running rootless"
+else
+  ng "podman rootless check failed"
+fi
+
+if git rev-parse --show-toplevel >/dev/null 2>&1; then
+  ok "inside git repository: $(git rev-parse --show-toplevel)"
+else
+  ng "not inside git repository"
+fi
+
+exit "$fail"

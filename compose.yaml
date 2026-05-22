@@ -16,7 +16,7 @@ services:
     networks:
       - dawarich
     volumes:
-      - dawarich_shared:/data
+      - dawarich_redis_data:/data
     restart: always
     healthcheck:
       test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
@@ -166,6 +166,7 @@ services:
         restart: true
 
 volumes:
+  dawarich_redis_data:
   dawarich_db_data:
   dawarich_shared:
   dawarich_public:

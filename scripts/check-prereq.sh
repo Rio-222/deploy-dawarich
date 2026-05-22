@@ -105,4 +105,60 @@ if [ -f .env ]; then
   fi
 fi
 
+get_env_value() {
+  key="$1"
+  sed -n "s/^${key}=//p" .env 2>/dev/null | tail -n 1
+}
+
+postgres_password="$(get_env_value POSTGRES_PASSWORD)"
+database_password="$(get_env_value DATABASE_PASSWORD)"
+secret_key_base="$(get_env_value SECRET_KEY_BASE)"
+dawarich_app_port="$(get_env_value DAWARICH_APP_PORT)"
+
+case "$postgres_password" in
+  ""|"password"|"CHANGE_ME")
+    ng "POSTGRES_PASSWORD is empty or insecure default"
+    ;;
+  *)
+    ok "POSTGRES_PASSWORD is set"
+    ;;
+esac
+
+case "$database_password" in
+  ""|"password"|"CHANGE_ME")
+    ng "DATABASE_PASSWORD is empty or insecure default"
+    ;;
+  *)
+    ok "DATABASE_PASSWORD is set"
+    ;;
+esac
+
+if [ -n "$postgres_password" ] && [ "$postgres_password" = "$database_password" ]; then
+  ok "POSTGRES_PASSWORD and DATABASE_PASSWORD match"
+else
+  ng "POSTGRES_PASSWORD and DATABASE_PASSWORD do not match"
+fi
+
+case "$secret_key_base" in
+  ""|"CHANGE_ME")
+    ng "SECRET_KEY_BASE is empty or insecure default"
+    ;;
+  *)
+    if [ "${#secret_key_base}" -ge 64 ]; then
+      ok "SECRET_KEY_BASE is set"
+    else
+      ng "SECRET_KEY_BASE is too short"
+    fi
+    ;;
+esac
+
+case "$dawarich_app_port" in
+  127.0.0.1:*)
+    ok "DAWARICH_APP_PORT is bound to localhost"
+    ;;
+  *)
+    ng "DAWARICH_APP_PORT is not bound to localhost: $dawarich_app_port"
+    ;;
+esac
+
 exit "$fail"

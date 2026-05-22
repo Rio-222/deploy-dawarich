@@ -90,4 +90,19 @@ else
   ng "not inside git repository"
 fi
 
+if [ -f .env ]; then
+  ok ".env exists"
+else
+  ng ".env does not exist"
+fi
+
+if [ -f .env ]; then
+  env_mode="$(stat -c '%a' .env 2>/dev/null || true)"
+  if [ "$env_mode" = "600" ]; then
+    ok ".env mode is 600"
+  else
+    ng ".env mode is not 600: $env_mode"
+  fi
+fi
+
 exit "$fail"

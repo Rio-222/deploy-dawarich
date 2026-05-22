@@ -1,0 +1,9 @@
+.env
+*.backup
+*.dump
+*.sql
+*.tar
+*.tar.gz
+data/
+backups/
+volumes/

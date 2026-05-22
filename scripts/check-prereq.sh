@@ -41,6 +41,7 @@ else
 fi
 
 need_cmd git
+need_cmd curl
 need_cmd podman
 need_cmd podman-compose
 need_cmd systemctl

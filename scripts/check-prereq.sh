@@ -171,4 +171,10 @@ case "$redis_url" in
     ;;
 esac
 
+if [ "$(cat /proc/sys/vm/overcommit_memory 2>/dev/null || echo unknown)" = "1" ]; then
+  ok "vm.overcommit_memory is 1"
+else
+  ng "vm.overcommit_memory is not 1"
+fi
+
 exit "$fail"

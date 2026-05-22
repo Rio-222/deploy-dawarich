@@ -6,7 +6,7 @@ networks:
 
 services:
   dawarich_redis:
-    image: redis:7.4-alpine
+    image: docker.io/library/redis:7.4-alpine
     container_name: dawarich_redis
     command: >
       redis-server
@@ -26,7 +26,7 @@ services:
       timeout: 10s
 
   dawarich_db:
-    image: postgis/postgis:17-3.5-alpine
+    image: docker.io/postgis/postgis:17-3.5-alpine
     # image: imresamu/postgis:17-3.5-alpine # If you're on ARM architecture, use this image instead
     shm_size: 1G
     container_name: dawarich_db
@@ -49,7 +49,7 @@ services:
     # command: postgres -c config_file=/etc/postgresql/postgresql.conf # Use custom config, uncomment if you want to use a custom config
 
   dawarich_app:
-    image: freikin/dawarich:latest
+    image: docker.io/freikin/dawarich:latest
     container_name: dawarich_app
     volumes:
       - dawarich_public:/var/app/public
@@ -110,7 +110,7 @@ services:
           memory: ${APP_MEMORY_LIMIT:-4G}
 
   dawarich_sidekiq:
-    image: freikin/dawarich:latest
+    image: docker.io/freikin/dawarich:latest
     container_name: dawarich_sidekiq
     volumes:
       - dawarich_public:/var/app/public

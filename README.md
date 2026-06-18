@@ -55,7 +55,7 @@ When migrating existing data to another host, preserve the existing `.env` value
 
 ## Basic operation
 
-Run as the `dawarich` user.
+Run as a non-root deployment user.
 
 Check prerequisites:
 
@@ -110,9 +110,9 @@ For regular access, add a reverse proxy on the host and point it to `127.0.0.1:3
 Some prerequisites are outside this repository and must be configured by the host administrator, such as:
 
 - installing required Debian packages
-- creating the `dawarich` user
+- creating a non-root deployment user
 - configuring subordinate UID/GID ranges
-- enabling linger for the `dawarich` user
+- enabling linger for the deployment user
 - setting `vm.overcommit_memory = 1`
 
 Use `scripts/check-prereq.sh` to verify the current state.

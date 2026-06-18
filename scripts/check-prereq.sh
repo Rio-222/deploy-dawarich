@@ -23,10 +23,10 @@ need_cmd() {
 USER_NAME="$(id -un)"
 USER_ID="$(id -u)"
 
-if [ "$USER_NAME" = "dawarich" ]; then
-  ok "running as dawarich"
+if [ "$USER_ID" -ne 0 ]; then
+  ok "running as non-root user: $USER_NAME"
 else
-  ng "not running as dawarich: current user is $USER_NAME"
+  ng "running as root is not supported"
 fi
 
 if [ -r /etc/os-release ]; then
@@ -48,16 +48,16 @@ need_cmd podman-compose
 need_cmd systemctl
 need_cmd loginctl
 
-if grep -q "^dawarich:" /etc/subuid 2>/dev/null; then
-  ok "/etc/subuid has dawarich entry"
+if grep -q "^${USER_NAME}:" /etc/subuid 2>/dev/null; then
+  ok "/etc/subuid has $USER_NAME entry"
 else
-  ng "/etc/subuid has no dawarich entry"
+  ng "/etc/subuid has no $USER_NAME entry"
 fi
 
-if grep -q "^dawarich:" /etc/subgid 2>/dev/null; then
-  ok "/etc/subgid has dawarich entry"
+if grep -q "^${USER_NAME}:" /etc/subgid 2>/dev/null; then
+  ok "/etc/subgid has $USER_NAME entry"
 else
-  ng "/etc/subgid has no dawarich entry"
+  ng "/etc/subgid has no $USER_NAME entry"
 fi
 
 if [ "${XDG_RUNTIME_DIR:-}" = "/run/user/$USER_ID" ]; then
